@@ -14,7 +14,7 @@ the test evidence in [docs/TESTING.md](docs/TESTING.md).
 
 - **Live Demo:** https://abhyas-ai-q0oz.onrender.com
 - **GitHub Repository:** https://github.com/shivamkumar-cloud/Abhyas-AI-main
-- **Demo Video:** _add link_
+- **Demo Video:** https://drive.google.com/file/d/1zgDEEOYXrekp25Xtxqwvp0DAzILgXlwe/view?usp=sharing
 
 > **Quick navigation:** [What it does](#what-it-does) · [Quick start](#quick-start) · [Architecture](#architecture-in-one-page) · [API routes](#api-routes) · [Database schema](#database-schema) · [Evaluation](#evaluation) · [Security](#security) · [Submission note](#submission-note)
 
