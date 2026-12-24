@@ -12,7 +12,7 @@ Built for the *Full Stack Developer Assignment — AI Mock Interview with a voic
 agent*. The full design is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and
 the test evidence in [docs/TESTING.md](docs/TESTING.md).
 
-- **Demo URL:** _add after deployment_
+- **Demo URL:** https://abhyas-ai-q0oz.onrender.com
 - **Demo video:** _add link_
 
 ## What it does
