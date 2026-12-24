@@ -12,8 +12,11 @@ Built for the *Full Stack Developer Assignment — AI Mock Interview with a voic
 agent*. The full design is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and
 the test evidence in [docs/TESTING.md](docs/TESTING.md).
 
-- **Demo URL:** https://abhyas-ai-q0oz.onrender.com
-- **Demo video:** _add link_
+- **Live Demo:** https://abhyas-ai-q0oz.onrender.com
+- **GitHub Repository:** https://github.com/shivamkumar-cloud/Abhyas-AI-main
+- **Demo Video:** _add link_
+
+> **Quick navigation:** [What it does](#what-it-does) · [Quick start](#quick-start) · [Architecture](#architecture-in-one-page) · [API routes](#api-routes) · [Database schema](#database-schema) · [Evaluation](#evaluation) · [Security](#security) · [Submission note](#submission-note)
 
 ## What it does
 
@@ -27,7 +30,8 @@ the test evidence in [docs/TESTING.md](docs/TESTING.md).
 | Per-answer scores on accuracy, depth, clarity, relevance, communication | `src/shared/rubric.ts`, `src/server/services/evaluationService.ts` |
 | Report with transcripts, feedback, overall score, strengths, improvements, criteria explained | `/report/:id` |
 | "Say so" when an answer cannot be evaluated reliably | Answers are `evaluated`, `not_evaluable` or `failed`; only the first kind has a score |
-| Persistence of sessions, order, transcripts, evaluations, timestamps | SQLite, five tables |
+| Persistence of sessions, order, transcripts, evaluations, timestamps | SQLite, seven tables (including user accounts & sessions) |
+| User accounts & personalization | `/signup`, `/login`, `targetRole` prefill on `/setup`, guest session claiming |
 
 ## Quick start
 
@@ -46,7 +50,7 @@ are scored by a clearly labelled keyword estimate instead of an AI model.
 Other commands:
 
 ```bash
-npm test            # 62 unit and service tests (in-memory SQLite, no network)
+npm test            # 67 unit and service tests (in-memory SQLite, no network)
 npm run typecheck
 npm run build && npm start
 npm run dev:mock-ai # app on :3211 against a local test double for the AI APIs
@@ -207,7 +211,7 @@ Honesty rules:
 | LLM | Claude via the official SDK with schema-enforced output; OpenAI-compatible JSON mode as an alternative | Structured output removes parsing failures; one interface keeps vendors swappable | Evaluation takes seconds per answer, so it runs after the response and the report page polls |
 | STT | Server: OpenAI-compatible transcription of the recorded answer. Fallback: browser `SpeechRecognition` | Server STT is consistent across browsers and keeps the key private; the browser fallback needs no key | Server STT is not live (the transcript appears after Stop); browser STT is Chrome/Edge only and sends audio to the browser vendor |
 | TTS | Server: OpenAI-compatible speech. Fallback: browser `speechSynthesis` | Natural voice when a key exists, zero-cost fallback otherwise | Browser voices vary by device |
-| Identity | Anonymous httpOnly cookie, no login | The brief does not ask for accounts | Interviews are tied to one browser |
+| Identity | `scrypt` email/password accounts (`abhyas_session` `httpOnly` cookie) + anonymous guest fallback | Lets candidates save history across devices and personalize their target role, while guests can still start immediately | Anonymous sessions are claimed automatically when a guest signs up or logs in |
 
 ## Security
 
@@ -242,7 +246,7 @@ internet access but visitors make no request to Google.
 ## Known limitations
 
 - Question data is a synthetic mock set, not MargdarshakAI's generated questions.
-- No accounts: an interview cannot be opened from another browser or device.
+- On Render's Free tier, local SQLite resets if the container spins down; attaching a persistent disk at `/app/data` (or pointing repositories at Postgres) preserves data across restarts.
 - The rate limiter and the evaluation run are in-process, which fits one
   instance. Several instances would need a shared store and a job queue.
 - Evaluation continues after the HTTP response. If the process restarts
@@ -255,16 +259,9 @@ internet access but visitors make no request to Google.
 
 ## Submission note
 
-**Completed:** configuration with summary, the full voice loop with all four
-states and controls, error recovery for microphone, device, network and speech
-failures, per-answer evaluation on five criteria, a persistent report,
-idempotent APIs, a documented schema, 62 automated tests, and browser-verified
-flows including a provider outage and recovery.
+**Completed:** user signup/login with `scrypt` hashing and target-role personalization, configuration with summary, the full voice loop with all four states and controls, error recovery for microphone, device, network and speech failures, per-answer evaluation on five criteria, a persistent report, idempotent APIs, a documented schema, 67 automated tests, live Docker deployment on Render, and browser-verified flows including a provider outage and recovery.
 
-**Would improve with more time:** a real MargdarshakAI question adapter, live
-streaming transcription, accounts with interview history across devices, a job
-queue for evaluation, follow-up questions that react to the answer, and an
-end-to-end browser test suite with a fake microphone.
+**Would improve with more time:** a real MargdarshakAI question adapter, live streaming transcription, a job queue for evaluation, follow-up questions that react to the answer, and an end-to-end browser test suite with a fake microphone.
 
 **Assumptions and third-party services:** no documented MargdarshakAI API was
 available, so questions come from the mock adapter described above. Optional

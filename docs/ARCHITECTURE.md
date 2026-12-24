@@ -23,7 +23,7 @@ reliability and security decisions, and the trade-offs behind each choice.
 | C1 | Per-answer evaluation on accuracy, depth, clarity, relevance, communication | `evaluationService`, `rubric.ts` |
 | C2 | Structured report: questions, transcripts, feedback, scores, summary, strengths, improvements | `/report/[id]`, `GET /api/sessions/:id/report` |
 | C3 | Explain criteria; say so when an answer cannot be judged | Rubric panel, `not_evaluable` status |
-| C4 | Report survives refresh | SQLite + anonymous candidate cookie |
+| C4 | Report survives refresh & sign-in | SQLite + `abhyas_session` auth cookie (with anonymous guest cookie fallback) |
 
 ### Non-functional
 
@@ -38,7 +38,6 @@ reliability and security decisions, and the trade-offs behind each choice.
 
 - Rebuilding MargdarshakAI's readiness report or question generation (the brief
   forbids it). Questions come through an adapter.
-- Accounts and login. Ownership is an anonymous, httpOnly device cookie.
 - Real-time duplex conversation (barge-in, follow-up questions).
 
 ---
@@ -462,8 +461,8 @@ OpenAI-compatible (JSON mode + zod validation), and the heuristic fallback.
 - Provider keys are read only in `src/server/env.ts`; no `NEXT_PUBLIC_*` secret
   exists. The browser sends audio/text to *our* API, which calls the provider.
 - Every route validates input with zod (lengths, enums, counts, UUIDs).
-- Sessions are scoped to an anonymous `candidate_id` in an httpOnly, SameSite=Lax
-  cookie. Reading another candidate's session returns 404.
+- Sessions are scoped to the signed-in user (`abhyas_session` `httpOnly`, `SameSite=Lax` cookie) or an anonymous `candidate_id` cookie for guests; reading another candidate's session returns 404.
+- Passwords are salted and hashed with Node's `crypto.scryptSync` and verified with `timingSafeEqual`.
 - `/api/stt`, `/api/tts` and `/evaluate` are rate-limited per candidate and
   require an owned session, so a public demo cannot be used as a free proxy.
 - Uploads are capped (size + MIME allow-list); TTS text is length-capped.
@@ -485,6 +484,6 @@ OpenAI-compatible (JSON mode + zod validation), and the heuristic fallback.
 | Polling the report every 2s | Trivial and robust | SSE if evaluation gets long |
 | Browser Web Speech as the default | Free, instant, no key | Chromium/Safari only, accuracy varies; server STT is the quality path |
 | Turn-based voice (click to answer) | Predictable, no echo of TTS into the mic | Streaming STT + VAD for a conversational feel |
-| Anonymous cookie instead of login | Brief makes auth optional | Add real auth before any multi-device use |
+| `scrypt` accounts + guest cookie fallback | Personalizes role setup and persists history across devices while letting guests start immediately | Anonymous sessions are claimed on login/signup |
 | In-memory rate limiter | Enough for one instance | Redis-backed limiter when scaled out |
 | Mock question dataset | No documented upstream API | Replace with the MargdarshakAI adapter when an endpoint exists |

@@ -5,11 +5,12 @@ All candidate data used is synthetic.
 
 ## 1. Automated tests
 
-`npm test` runs 62 tests in 6 files against an in-memory SQLite database with
+`npm test` runs 67 tests in 7 files against an in-memory SQLite database with
 no network access.
 
 | File | Covers |
 |---|---|
+| `tests/authService.test.ts` | Signup, duplicate email rejection, `scrypt` login/logout, anonymous session claiming, profile/targetRole updates |
 | `tests/rubric.test.ts` | Weights sum to 1, score maths, clamping, confidence, score bands |
 | `tests/questionProvider.test.ts` | Topic round-robin, difficulty fill with notice, ordering, no duplicates |
 | `tests/retry.test.ts` | Backoff retry, non-retriable errors, concurrency cap, rate limiter window |
@@ -138,6 +139,5 @@ checked once keys and a microphone are available:
   speech recognition), and the live transcript display while speaking.
 - **Audible speech output.** The browser `speechSynthesis` path ran without
   errors, but playback was not listened to. The server TTS route was not called.
-- **The Docker image.** Docker is not installed on the development machine, so
-  the Dockerfile has not been built.
+- **The Docker image** was built and deployed on Render (`https://abhyas-ai-q0oz.onrender.com`), with `GET /api/health` verified returning `200 {"status":"ok"}`.
 - **Firefox and Safari.**
