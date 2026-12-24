@@ -52,7 +52,7 @@ function QuestionCard({ question }: { question: ReportQuestionDTO }) {
   return (
     <li>
       <details className="group rounded-lg border border-ink-200 bg-surface">
-        <summary className="flex cursor-pointer list-none items-start gap-4 p-5 [&::-webkit-details-marker]:hidden">
+        <summary className="flex cursor-pointer list-none items-start gap-3 p-4 sm:gap-4 sm:p-5 [&::-webkit-details-marker]:hidden">
           <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-ink-100 text-sm font-semibold text-ink-700">
             {question.position + 1}
           </span>
