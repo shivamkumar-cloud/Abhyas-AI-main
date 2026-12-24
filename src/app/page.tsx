@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { api } from "@/client/api";
 import { STATUS_LABEL, difficultyLabel, formatDateTime } from "@/client/format";
+import { useAuth } from "@/components/AuthProvider";
 import { Alert, Badge, Button, Card, Skeleton } from "@/components/ui";
 import type { SessionListItemDTO, SessionStatus } from "@/shared/types";
 
@@ -68,6 +69,7 @@ function SessionRow({ session }: { session: SessionListItemDTO }) {
 }
 
 export default function HomePage() {
+  const { user, loading: authLoading } = useAuth();
   const [sessions, setSessions] = useState<SessionListItemDTO[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -82,11 +84,16 @@ export default function HomePage() {
 
   useEffect(() => {
     void load();
-  }, [load]);
+  }, [load, user?.id]);
 
   return (
     <div className="space-y-10">
       <section className="border-b border-ink-200 pb-10 pt-2 sm:pt-6">
+        {user && (
+          <p className="mb-2 text-sm font-medium text-brand-700">
+            Welcome back, {user.name}
+          </p>
+        )}
         <h1 className="max-w-3xl text-4xl font-semibold leading-tight text-ink-900 sm:text-5xl">
           Practise interviews out loud, and find out how you really did.
         </h1>
@@ -94,12 +101,22 @@ export default function HomePage() {
           A voice interviewer asks the questions. You answer by speaking. Every answer is transcribed, evaluated
           against clear criteria, and turned into a report you can come back to.
         </p>
-        <Link
-          href="/setup"
-          className="mt-7 inline-flex min-h-12 items-center rounded-md bg-brand-600 px-5 font-medium text-white hover:bg-brand-700"
-        >
-          Start a mock interview
-        </Link>
+        <div className="mt-7 flex flex-wrap items-center gap-3">
+          <Link
+            href="/setup"
+            className="inline-flex min-h-12 items-center rounded-md bg-brand-600 px-5 font-medium text-white hover:bg-brand-700"
+          >
+            Start a new interview
+          </Link>
+          {!authLoading && !user && (
+            <Link
+              href="/login"
+              className="inline-flex min-h-12 items-center rounded-md border border-ink-300 bg-surface px-5 text-sm font-medium text-ink-800 hover:bg-ink-50"
+            >
+              Sign in to save across devices
+            </Link>
+          )}
+        </div>
       </section>
 
       <section aria-labelledby="how-heading">

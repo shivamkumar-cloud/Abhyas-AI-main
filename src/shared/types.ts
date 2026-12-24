@@ -184,3 +184,13 @@ export interface ReportDTO {
 export interface ApiErrorBody {
   error: { code: string; message: string };
 }
+
+// ---- Auth ------------------------------------------------------------------
+
+export interface UserDTO {
+  id: string;
+  name: string;
+  email: string;
+  targetRole: string | null;
+  createdAt: string;
+}

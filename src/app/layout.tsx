@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Source_Serif_4 } from "next/font/google";
-import Link from "next/link";
-import { LogoMark } from "@/components/Logo";
+import { AuthProvider } from "@/components/AuthProvider";
+import { SiteHeader } from "@/components/SiteHeader";
 import "./globals.css";
 
 const serif = Source_Serif_4({ subsets: ["latin"], weight: ["600"], variable: "--font-source-serif", display: "swap" });
@@ -28,33 +28,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         >
           Skip to content
         </a>
-        <header className="no-print border-b border-ink-200 bg-surface">
-          <nav
-            aria-label="Main"
-            className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4 sm:px-6"
-          >
-            <Link href="/" className="flex items-center gap-2 font-semibold text-ink-900">
-              <LogoMark className="h-8 w-8" />
-              <span>
-                Abhyas <span className="text-saffron">AI</span>
-              </span>
-            </Link>
-            <div className="flex items-center gap-1 text-sm">
-              <Link href="/" className="rounded-md px-3 py-2 text-ink-600 hover:bg-ink-100 hover:text-ink-900">
-                My interviews
-              </Link>
-              <Link
-                href="/setup"
-                className="rounded-md bg-brand-600 px-3 py-2 font-medium text-white hover:bg-brand-700"
-              >
-                New interview
-              </Link>
-            </div>
-          </nav>
-        </header>
-        <main id="main" className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
-          {children}
-        </main>
+        <AuthProvider>
+          <SiteHeader />
+          <main id="main" className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
+            {children}
+          </main>
+        </AuthProvider>
       </body>
     </html>
   );

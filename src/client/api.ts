@@ -1,10 +1,17 @@
-import type { CreateSessionInput, SaveAnswerInput } from "@/shared/schemas";
+import type {
+  CreateSessionInput,
+  LoginInput,
+  SaveAnswerInput,
+  SignupInput,
+  UpdateProfileInput,
+} from "@/shared/schemas";
 import type {
   ApiErrorBody,
   CatalogDTO,
   ReportDTO,
   SessionDTO,
   SessionListItemDTO,
+  UserDTO,
 } from "@/shared/types";
 
 /**
@@ -34,7 +41,7 @@ export class ApiError extends Error {
 }
 
 interface RequestOptions {
-  method?: "GET" | "POST" | "PUT";
+  method?: "GET" | "POST" | "PUT" | "PATCH";
   body?: unknown;
   formData?: FormData;
   timeoutMs?: number;
@@ -167,4 +174,17 @@ export const api = {
     });
     return response.blob();
   },
+
+  getMe: () => requestJson<{ user: UserDTO | null }>("/api/auth/me", { retries: 1 }).then((r) => r.user),
+
+  signup: (input: SignupInput) =>
+    requestJson<{ user: UserDTO }>("/api/auth/signup", { method: "POST", body: input }).then((r) => r.user),
+
+  login: (input: LoginInput) =>
+    requestJson<{ user: UserDTO }>("/api/auth/login", { method: "POST", body: input }).then((r) => r.user),
+
+  logout: () => requestJson<{ ok: boolean }>("/api/auth/logout", { method: "POST" }),
+
+  updateProfile: (input: UpdateProfileInput) =>
+    requestJson<{ user: UserDTO }>("/api/auth/me", { method: "PATCH", body: input }).then((r) => r.user),
 };

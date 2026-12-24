@@ -138,7 +138,11 @@ All responses are JSON; errors are `{ "error": { "code", "message" } }`.
 |---|---|---|
 | GET | `/api/health` | Liveness and database check |
 | GET | `/api/catalog` | Roles, topics, limits, active providers |
-| GET | `/api/sessions` | This browser's interviews |
+| POST | `/api/auth/signup` | Create account (claims any anonymous sessions) |
+| POST | `/api/auth/login` | Sign in with email and password |
+| POST | `/api/auth/logout` | Sign out and clear session cookie |
+| GET / PATCH | `/api/auth/me` | Current user profile and target role |
+| GET | `/api/sessions` | This candidate's interviews |
 | POST | `/api/sessions` | Create an interview (idempotent on `clientRequestId`) |
 | GET | `/api/sessions/:id` | Interview with questions, answers, progress |
 | POST | `/api/sessions/:id/start` | Begin the interview |
@@ -164,6 +168,8 @@ SQLite, created by `src/server/db/migrations.ts`.
 | `answers` | Transcript, source (`server_stt`, `browser_stt`, `typed`), edited flag, duration, revision | One per question (`UNIQUE(session_question_id)`), so a resubmission updates instead of duplicating |
 | `answer_evaluations` | Status, score, five criterion scores, feedback, strengths, improvements, missed points, confidence, evaluator | A database `CHECK` allows a score only when status is `evaluated` |
 | `session_reports` | Overall score, confidence, summary, strengths, improvements, counts | One per session |
+| `users` | Name, lowercase email, scrypt password hash, optional `target_role` | Personalizes setup and scopes sessions across devices |
+| `auth_sessions` | Session token, `user_id`, expiry timestamp | Stored in an `httpOnly` cookie (`abhyas_session`) |
 
 Every table has created/updated timestamps and foreign keys with cascade.
 SQLite was chosen because the brief asks for a reliable core flow in 8 to 12

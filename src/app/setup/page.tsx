@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "@/client/api";
 import { difficultyLabel } from "@/client/format";
+import { useAuth } from "@/components/AuthProvider";
 import { Alert, Button, Card, StateMessage, cx } from "@/components/ui";
 import type { CatalogDTO, Difficulty } from "@/shared/types";
 import { DIFFICULTIES } from "@/shared/types";
@@ -12,6 +13,7 @@ const DIFFICULTY_OPTIONS: (Difficulty | null)[] = [null, ...DIFFICULTIES];
 
 export default function SetupPage() {
   const router = useRouter();
+  const { user } = useAuth();
   const [catalog, setCatalog] = useState<CatalogDTO | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -37,6 +39,15 @@ export default function SetupPage() {
   useEffect(() => {
     void loadCatalog();
   }, [loadCatalog]);
+
+  useEffect(() => {
+    if (!catalog || !user?.targetRole || roleId !== null || topicIds.length > 0) return;
+    const preset = catalog.roles.find((r) => r.id === user.targetRole);
+    if (preset) {
+      setRoleId(preset.id);
+      setTopicIds(preset.topicIds);
+    }
+  }, [catalog, user?.targetRole, roleId, topicIds.length]);
 
   /**
    * Idempotency key for "create session". It is stable for one configuration,

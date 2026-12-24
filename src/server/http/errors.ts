@@ -15,6 +15,8 @@ export class AppError extends Error {
 }
 
 export const badRequest = (message: string, code = "bad_request") => new AppError(400, code, message);
+export const unauthorized = (message = "Authentication required.", code = "unauthorized") =>
+  new AppError(401, code, message);
 export const notFound = (what = "Session") => new AppError(404, "not_found", `${what} not found.`);
 export const conflict = (message: string, code = "conflict") => new AppError(409, code, message);
 export const tooManyRequests = (retryAfterSeconds: number) =>
