@@ -20,11 +20,14 @@ const envSchema = z.object({
 
   LLM_PROVIDER: z.preprocess(
     emptyToUndefined,
-    z.enum(["auto", "anthropic", "openai", "heuristic"]).default("auto"),
+    z.enum(["auto", "anthropic", "gemini", "openai", "heuristic"]).default("auto"),
   ),
   ANTHROPIC_API_KEY: optionalString,
   ANTHROPIC_AUTH_TOKEN: optionalString,
   ANTHROPIC_MODEL: optionalString.transform((v) => v ?? "claude-opus-5-6"),
+
+  GEMINI_API_KEY: optionalString,
+  GEMINI_MODEL: optionalString.transform((v) => v ?? "gemini-2.5-flash"),
 
   OPENAI_API_KEY: optionalString,
   OPENAI_BASE_URL: optionalString.transform((v) => (v ?? "https://api.openai.com/v1").replace(/\/+$/, "")),
@@ -64,11 +67,12 @@ export function resetEnvForTests(): void {
   cached = undefined;
 }
 
-export type LlmProviderName = "anthropic" | "openai" | "heuristic";
+export type LlmProviderName = "anthropic" | "gemini" | "openai" | "heuristic";
 
 export function resolveLlmProvider(env: Env = getEnv()): LlmProviderName {
   if (env.LLM_PROVIDER !== "auto") return env.LLM_PROVIDER;
   if (env.ANTHROPIC_API_KEY || env.ANTHROPIC_AUTH_TOKEN) return "anthropic";
+  if (env.GEMINI_API_KEY) return "gemini";
   if (env.OPENAI_API_KEY) return "openai";
   return "heuristic";
 }

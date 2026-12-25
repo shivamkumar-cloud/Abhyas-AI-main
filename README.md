@@ -65,9 +65,11 @@ no `NEXT_PUBLIC_` variable, so nothing here reaches the browser bundle.
 | Variable | Default | Purpose |
 |---|---|---|
 | `DATABASE_PATH` | `./data/interview.db` | SQLite file. Mount a persistent disk here in production |
-| `LLM_PROVIDER` | `auto` | `auto`, `anthropic`, `openai` or `heuristic` |
+| `LLM_PROVIDER` | `auto` | `auto`, `anthropic`, `gemini`, `openai` or `heuristic` |
 | `ANTHROPIC_API_KEY` | unset | Enables Claude for evaluation |
-| `ANTHROPIC_MODEL` | `claude-opus-5-6` | Evaluation model |
+| `ANTHROPIC_MODEL` | `claude-opus-5-6` | Claude evaluation model |
+| `GEMINI_API_KEY` | unset | Enables Google Gemini for evaluation |
+| `GEMINI_MODEL` | `gemini-2.5-flash` | Gemini evaluation model |
 | `OPENAI_API_KEY` | unset | Enables server-side STT and TTS, and the LLM when no Anthropic key is set |
 | `OPENAI_BASE_URL` | `https://api.openai.com/v1` | Any OpenAI-compatible API (OpenAI, Groq, a gateway) |
 | `OPENAI_LLM_MODEL` | `gpt-4o-mini` | Evaluation model for the OpenAI-compatible provider |
@@ -103,7 +105,7 @@ SQLite (better-sqlite3, WAL)
 
 Provider adapters (src/server/providers)
   questions/  QuestionProvider  → MockQuestionProvider
-  llm/        AnswerEvaluator   → Claude | OpenAI-compatible | heuristic
+  llm/        AnswerEvaluator   → Claude | Gemini | OpenAI-compatible | heuristic
   speech/     transcribe / synthesize → OpenAI-compatible audio API
 ```
 

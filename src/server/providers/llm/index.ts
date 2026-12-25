@@ -1,5 +1,6 @@
 import { getEnv, resolveLlmProvider } from "../../env";
 import { AnthropicEvaluator } from "./anthropicEvaluator";
+import { GeminiEvaluator } from "./geminiEvaluator";
 import { HeuristicEvaluator } from "./heuristicEvaluator";
 import { OpenAiCompatibleEvaluator } from "./openaiEvaluator";
 import type { AnswerEvaluator } from "./types";
@@ -16,6 +17,11 @@ export function getEvaluator(): AnswerEvaluator {
   switch (resolveLlmProvider(env)) {
     case "anthropic":
       evaluator = new AnthropicEvaluator(env.ANTHROPIC_MODEL, env.LLM_TIMEOUT_MS);
+      break;
+    case "gemini":
+      evaluator = env.GEMINI_API_KEY
+        ? new GeminiEvaluator({ apiKey: env.GEMINI_API_KEY, timeoutMs: env.LLM_TIMEOUT_MS }, env.GEMINI_MODEL)
+        : new HeuristicEvaluator();
       break;
     case "openai":
       // Chosen explicitly but without a key: degrade instead of failing every call.
